@@ -20,6 +20,8 @@ struct SessionScenarios {
 
         // The check reads the store and sends nothing, so a session with no network reaches signed in.
         let session = SessionModel(login: Login(deployment: deployment, store: store, refreshLock: nil), lastReads: lastReads)
+        let forgotten = Count()
+        session.onKeptListsCleared = { forgotten.value += 1 }
         await session.check()
         #expect(session.state == .signedIn(issuer: issuer))
         #expect(lastReads.load("shopping", as: [String].self)?.value == ["bar oil", "umbrellas"])
@@ -28,6 +30,7 @@ struct SessionScenarios {
         #expect(session.state == .signedOut(reason: nil))
         #expect(try store.load(for: deployment.clientID) == nil)
         #expect(lastReads.load("shopping", as: [String].self) == nil)
+        #expect(forgotten.value == 1)
     }
 
     @Test func anUndoOnOfferTakesBackItsWriteOnceAndLapsesAfterItsWindow() async throws {

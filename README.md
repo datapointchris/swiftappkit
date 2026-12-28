@@ -88,7 +88,19 @@ A view model reads through `api`, keeps what it read, and words each failure:
         }
         list.isLoading = false
     }
+
+    func forgetList() {
+        list = ShownList()
+    }
 }
+```
+
+The session clears the kept lists at each sign-out and each new sign-in. When a model outlives one sign-in, it drops
+the list it holds at the same moment:
+
+```swift
+let listModel = ListModel(api: api, lastReads: lastReads)
+session.onKeptListsCleared = { [listModel] in listModel.forgetList() }
 ```
 
 The app's root is a `SignInGate`. It shows the sign-in until the person signs in, then the screens, and reads them

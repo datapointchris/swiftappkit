@@ -3,7 +3,10 @@ import Foundation
 import Observation
 
 /// Whether the app is signed in, the device code while a sign-in waits for approval, and what a settings screen shows
-/// about the sign-in. Signing out clears the lists ``LastReads`` kept, so the next person sees none of them.
+/// about the sign-in.
+///
+/// Every sign-out and every new sign-in clears the lists ``LastReads`` kept, then runs ``onKeptListsCleared``. So the
+/// next person sees none of the last one's, on disk or in a view model.
 @MainActor
 @Observable
 public final class SessionModel {
@@ -15,6 +18,9 @@ public final class SessionModel {
     }
 
     public private(set) var state: State = .checking
+
+    /// Runs each time the kept lists are cleared. Each view model that holds a list in memory drops it here.
+    @ObservationIgnored public var onKeptListsCleared: @MainActor () -> Void = {}
 
     @ObservationIgnored private let login: Login
     @ObservationIgnored private let lastReads: LastReads
@@ -51,6 +57,9 @@ public final class SessionModel {
                 let signedIn = try await login.signIn { prompt in
                     await self.show(prompt, open: open)
                 }
+                // A read that answered after the last sign-out, or a sign-in that ended by refusal, leaves the last
+                // person's lists behind.
+                self.clearKeptLists()
                 self.state = Self.text(signedIn)
             } catch is CancellationError {
                 return
@@ -60,15 +69,16 @@ public final class SessionModel {
         }
     }
 
+    /// Removes the stored tokens and the kept lists. The lists go even where the tokens could not be removed.
     public func signOut() async {
         signingIn?.cancel()
         do {
             try await login.signOut()
-            lastReads.clear()
             state = .signedOut(reason: nil)
         } catch {
             state = .signedOut(reason: FailureText.of(error))
         }
+        clearKeptLists()
     }
 
     /// A request found the sign-in ended, so the sign-in shows again.
@@ -76,6 +86,11 @@ public final class SessionModel {
         if case .signedIn = state {
             state = .signedOut(reason: "The sign-in ended. Sign in again to carry on.")
         }
+    }
+
+    private func clearKeptLists() {
+        lastReads.clear()
+        onKeptListsCleared()
     }
 
     private func show(_ prompt: DevicePrompt, open: @MainActor @Sendable (URL) -> Void) {

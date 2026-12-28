@@ -44,7 +44,9 @@ for macOS too.
   generator writes all ten, an empty one where the config leaves its mode out. A file missing from the list is never
   compiled. `Package.swift` pins the generator exactly, because release 1.13.1, a patch, changed that set. So a bump
   edits the pin and the list together.
-- **Signing out clears every kept list**, so a second person signing in on the phone sees none of the first's.
+- **Every sign-out and every new sign-in clears every kept list, and runs `onKeptListsCleared`.** A second person
+  signing in on the phone then sees none of the first's. A sign-out clears them even where the token delete fails.
+  The sign-in clears them too, because a read that answers after the sign-out writes its list back.
 - **Every target builds in the Swift 6 language mode, with no `@unchecked Sendable` and no
   `nonisolated(unsafe)`.**
 

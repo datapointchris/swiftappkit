@@ -13,7 +13,7 @@ public struct LastRead<Value: Codable & Sendable>: Codable, Sendable {
 
 /// The last list each screen read, one JSON file per list. A screen whose read fails shows what it read before, with
 /// its time, and the app opens on what it read last before any request answers. ``SessionModel`` clears them all at
-/// sign-out.
+/// each sign-out and each new sign-in.
 public struct LastReads: Sendable {
     public let directory: URL
 
