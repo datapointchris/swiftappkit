@@ -1,0 +1,6 @@
+# swift-openapi-generator's config for the scenarios' client, as an app writes its own beside its openapi.json.
+generate:
+  - types
+  - client
+accessModifier: internal
+namingStrategy: idiomatic
