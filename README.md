@@ -20,19 +20,26 @@ Add the package at its newest tag. While its version is 0.x, a breaking change c
 next minor. In Xcode, that is the "Up to Next Minor Version" rule.
 
 ```swift
-.package(url: "https://github.com/datapointchris/swiftappkit", .upToNextMinor(from: "<newest tag>")),
-// the target that holds the generated client
-.target(
-    name: "MyAPI",
-    dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
-    plugins: [.plugin(name: "GenerateClientFromOpenAPI", package: "swiftappkit")]
-),
-// the target holding the view models
-.product(name: "SwiftAppKit", package: "swiftappkit"),
+dependencies: [
+    .package(url: "https://github.com/datapointchris/swiftappkit", .upToNextMinor(from: "<newest tag>")),
+    // the generated client imports OpenAPIRuntime, so the app's own manifest names it
+    .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
+],
+targets: [
+    // the target that holds the generated client
+    .target(
+        name: "MyAPI",
+        dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+        plugins: [.plugin(name: "GenerateClientFromOpenAPI", package: "swiftappkit")]
+    ),
+    // the target holding the view models
+    .target(name: "MyApp", dependencies: ["MyAPI", .product(name: "SwiftAppKit", package: "swiftappkit")]),
+]
 ```
 
-It needs iOS 18 or macOS 15, as swiftapplogin does. Everything but `SignInGate` builds and tests on Linux too, so a
-desk without Xcode tests an app's view models.
+It needs iOS 18 or macOS 15. Everything but `SignInGate` and `APIConnection.onThisPhone` builds and tests on Linux
+too, so a desk without Xcode tests an app's view models. A test on Linux builds its connection with
+`APIConnection(api:product:store:refreshLock:)` and a `FileTokenStore`.
 
 ## Starting from scratch
 
