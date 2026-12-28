@@ -52,10 +52,6 @@ public final class SessionModel {
                     await self.show(prompt, open: open)
                 }
                 self.state = Self.text(signedIn)
-            } catch AppLoginError.deviceCodeDenied {
-                self.state = .signedOut(reason: "The approval was refused. Ask for a new code to try again.")
-            } catch AppLoginError.deviceCodeExpired {
-                self.state = .signedOut(reason: "The code ran out before it was approved. Ask for a new code.")
             } catch is CancellationError {
                 return
             } catch {

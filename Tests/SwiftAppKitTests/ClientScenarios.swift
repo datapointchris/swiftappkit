@@ -86,13 +86,13 @@ struct ClientScenarios {
         #expect(FailureText.of(try #require(invalid)) == "name: Field required")
 
         let unread = await #expect(throws: (any Error).self) { try await item(api, "proxy") }
-        #expect(FailureText.of(try #require(unread)) == "The API answered 502.")
+        #expect(APIRefusal.of(try #require(unread)) == APIRefusal(status: 502))
     }
 
-    @Test func offlineAFailedCallSaysSoInWords() async throws {
+    @Test func aCallThatNeverReachedTheAPIReadsAsTheTransportsFailure() async throws {
         let api = client { _ in throw URLError(.notConnectedToInternet) }
         let offline = await #expect(throws: (any Error).self) { try await item(api, "any") }
-        #expect(FailureText.of(try #require(offline)) == "The phone is offline, so the API was not reached.")
+        #expect(FailureText.of(try #require(offline)) == FailureText.of(URLError(.notConnectedToInternet)))
     }
 
     @Test(arguments: [

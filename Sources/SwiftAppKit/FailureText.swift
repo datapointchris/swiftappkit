@@ -24,10 +24,14 @@ public enum FailureText {
                 return unreached.localizedDescription
             }
         }
+        // An answer the client cannot decode, such as one from an API whose shape moved ahead of the app.
+        if error is DecodingError {
+            return "The API's answer could not be read."
+        }
         if let described = error as? LocalizedError, let text = described.errorDescription {
             return text
         }
-        return String(describing: error)
+        return "The request failed."
     }
 
     /// The sentence, after `signInEnded` runs where the failure says the sign-in is gone. A view model calls this
