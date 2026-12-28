@@ -11,7 +11,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-http-types", from: "1.9.0"),
-        .package(url: "https://github.com/apple/swift-openapi-generator", from: "1.14.4"),
+        // Exact, because the plugin lists the files this release writes, and a patch release has changed that set.
+        .package(url: "https://github.com/apple/swift-openapi-generator", exact: "1.14.4"),
         .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
         .package(url: "https://github.com/apple/swift-openapi-urlsession", from: "1.4.0"),
         .package(url: "https://github.com/datapointchris/swiftapplogin", .upToNextMinor(from: "0.1.0")),

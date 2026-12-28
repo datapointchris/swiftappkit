@@ -3,15 +3,16 @@
 //
 // The generator's OpenAPIGenerator plugin reads the document as it stands. It drops every field whose schema is a
 // union with `{"type": "null"}`, the way FastAPI writes a nullable field. So this plugin first
-// runs openapi-null-unions-to-optionals, and generates from what that writes. The arguments and the output files are
-// the ones the generator's own plugin uses.
+// runs openapi-null-unions-to-optionals, and generates from what that writes. The arguments and the output files copy
+// the generator's own plugin at 1.14.4, the release Package.swift pins exactly.
 
 import Foundation
 import PackagePlugin
 
 @main
 struct GenerateClientFromOpenAPI: BuildToolPlugin {
-    /// Every file the generator writes, used or not, as its `OutputFileName` lists them.
+    /// Every file the generator writes, used or not, as its `OutputFileName` lists them at 1.14.4. A bump of the
+    /// generator's pin in Package.swift edits this list in the same change.
     static let generatedFiles = [
         "Types.swift", "Types+Components.swift", "Types+Operations.swift", "Types+Components+Schemas.swift",
         "Types+Components+Parameters.swift", "Types+Components+RequestBodies.swift",
@@ -36,7 +37,7 @@ struct GenerateClientFromOpenAPI: BuildToolPlugin {
             .buildCommand(
                 displayName: "Rewrite \(target.name)'s null unions as optionals",
                 executable: try context.tool(named: "openapi-null-unions-to-optionals").url,
-                arguments: [document.path(), normalized.path()],
+                arguments: [document.path(percentEncoded: false), normalized.path(percentEncoded: false)],
                 inputFiles: [document],
                 outputFiles: [normalized]
             ),
@@ -44,8 +45,8 @@ struct GenerateClientFromOpenAPI: BuildToolPlugin {
                 displayName: "Generate \(target.name)'s client",
                 executable: try context.tool(named: "swift-openapi-generator").url,
                 arguments: [
-                    "generate", normalized.path(), "--config", config.path(), "--output-directory", sources.path(),
-                    "--plugin-source", "build",
+                    "generate", normalized.path(percentEncoded: false), "--config", config.path(percentEncoded: false),
+                    "--output-directory", sources.path(percentEncoded: false), "--plugin-source", "build",
                 ],
                 inputFiles: [normalized, config],
                 outputFiles: Self.generatedFiles.map { sources.appending(path: $0) }
